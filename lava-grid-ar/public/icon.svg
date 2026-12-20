@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="108" fill="#090d16"/>
+  <g transform="translate(86, 108)">
+    <!-- Row 1 (perspective back) -->
+    <polygon points="74,0 166,0 162,72 58,72" fill="#2563eb" stroke="#93c5fd" stroke-width="5"/>
+    <polygon points="174,0 266,0 282,72 178,72" fill="#dc2626" stroke="#fca5a5" stroke-width="5"/>
+    <!-- Row 2 -->
+    <polygon points="54,84 162,84 156,174 30,174" fill="#dc2626" stroke="#fca5a5" stroke-width="6"/>
+    <polygon points="178,84 286,84 310,174 184,174" fill="#f8fafc" stroke="#ffffff" stroke-width="6"/>
+    <!-- Row 3 (front) -->
+    <polygon points="24,188 156,188 148,298 -8,298" fill="#16a34a" stroke="#86efac" stroke-width="7"/>
+    <polygon points="184,188 316,188 348,298 192,298" fill="#2563eb" stroke="#93c5fd" stroke-width="7"/>
+  </g>
+</svg>

@@ -29,10 +29,10 @@ export const CornerOverlay: React.FC<CornerOverlayProps> = ({
     const rect = containerRef.current?.getBoundingClientRect();
     const ox = rect ? rect.left : 0;
     const oy = rect ? rect.top : 0;
-    const pad = 16;
+    const pad = 20;
     return {
       x: Math.max(pad, Math.min(width - pad, clientX - ox)),
-      y: Math.max(58, Math.min(height - 96, clientY - oy)),
+      y: Math.max(66, Math.min(height - 156, clientY - oy)),
     };
   };
 

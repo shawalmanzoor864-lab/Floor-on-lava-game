@@ -179,20 +179,24 @@ export class LavaGameEngine {
 
   private setupStepLightWave(levelNum: number): void {
     this.setupSafeZones();
-    const targetCount = Math.min(10, 4 + Math.floor(levelNum / 2));
-    const lavaCount = Math.min(Math.floor(this.cols * this.rows * 0.22), 4 + levelNum);
+    const total = this.cols * this.rows;
+    const targetCount = Math.max(2, Math.min(Math.floor(total * 0.28), 3 + Math.floor(levelNum / 2)));
+    const lavaCount = Math.max(1, Math.min(Math.floor(total * 0.22), 2 + levelNum));
 
     this.placeRandomTiles(TileState.LAVA, lavaCount, true);
     this.placeRandomTiles(TileState.TARGET, targetCount, false);
   }
 
   private setupLavaBorderWave(levelNum: number): void {
+    const total = this.cols * this.rows;
     for (let c = 0; c < this.cols; c++) {
       this.tiles[this.idx(c, 0)] = TileState.LAVA;
-      this.tiles[this.idx(c, this.rows - 1)] = TileState.LAVA;
+      if (this.rows >= 4) {
+        this.tiles[this.idx(c, this.rows - 1)] = TileState.LAVA;
+      }
     }
     this.setupSafeZones();
-    const extraLava = Math.min(12, 3 + levelNum);
+    const extraLava = Math.max(0, Math.min(Math.floor(total * 0.16), Math.floor(levelNum / 2)));
     this.placeRandomTiles(TileState.WARN, extraLava, true);
     for (let r = 0; r < this.rows; r++) {
       for (let c = 0; c < this.cols; c++) {
@@ -202,22 +206,25 @@ export class LavaGameEngine {
         }
       }
     }
-    this.placeRandomTiles(TileState.TARGET, Math.min(10, 5 + Math.floor(levelNum / 2)), false);
+    const targetCount = Math.max(2, Math.min(Math.floor(total * 0.3), 3 + Math.floor(levelNum / 2)));
+    this.placeRandomTiles(TileState.TARGET, targetCount, false);
   }
 
   private setupSweeperWave(levelNum: number): void {
     this.setupSafeZones();
-    const speed = Math.min(2.6, 0.95 + levelNum * 0.16);
+    const total = this.cols * this.rows;
+    const speed = Math.min(2.4, 0.85 + levelNum * 0.14);
+    const gapSize = Math.max(1, Math.min(2, this.cols - 2));
     this.sweepers.push({
       axis: 'row',
       pos: 1,
       dir: 1,
       speed,
       thickness: 1,
-      gapStart: Math.floor(Math.random() * Math.max(1, this.cols - 2)),
-      gapSize: 2,
+      gapStart: Math.floor(Math.random() * Math.max(1, this.cols - gapSize)),
+      gapSize,
     });
-    if (levelNum >= 5) {
+    if (levelNum >= 5 && this.cols >= 4 && this.rows >= 4) {
       this.sweepers.push({
         axis: 'col',
         pos: this.cols - 2,
@@ -228,11 +235,13 @@ export class LavaGameEngine {
         gapSize: 2,
       });
     }
-    this.placeRandomTiles(TileState.TARGET, Math.min(12, 6 + Math.floor(levelNum / 2)), false);
+    const targetCount = Math.max(2, Math.min(Math.floor(total * 0.32), 4 + Math.floor(levelNum / 2)));
+    this.placeRandomTiles(TileState.TARGET, targetCount, false);
   }
 
   private setupCrossfireWave(levelNum: number): void {
     this.setupSafeZones();
+    const total = this.cols * this.rows;
     const midCol = Math.floor(this.cols / 2);
     const midRow = Math.floor(this.rows / 2);
     for (let r = 0; r < this.rows; r++) {
@@ -247,22 +256,26 @@ export class LavaGameEngine {
       this.tiles[i] = TileState.WARN;
       this.scheduledLava.push({ col: c, row: midRow, timer: 1.2, duration: 1.2, active: false });
     }
-    this.placeRandomTiles(TileState.TARGET, Math.min(12, 6 + Math.floor(levelNum / 2)), false);
+    const targetCount = Math.max(2, Math.min(Math.floor(total * 0.32), 4 + Math.floor(levelNum / 2)));
+    this.placeRandomTiles(TileState.TARGET, targetCount, false);
   }
 
   private setupLavaFloodWave(levelNum: number): void {
     this.setupSafeZones();
-    const lavaPatches = Math.min(Math.floor(this.cols * this.rows * 0.3), 7 + levelNum * 2);
-    this.placeRandomTiles(TileState.LAVA, Math.floor(lavaPatches * 0.6), true);
-    this.placeRandomTiles(TileState.TARGET, Math.min(12, 6 + Math.floor(levelNum / 2)), false);
+    const total = this.cols * this.rows;
+    const lavaPatches = Math.max(1, Math.min(Math.floor(total * 0.25), 2 + levelNum));
+    this.placeRandomTiles(TileState.LAVA, lavaPatches, true);
+    const targetCount = Math.max(2, Math.min(Math.floor(total * 0.32), 4 + Math.floor(levelNum / 2)));
+    this.placeRandomTiles(TileState.TARGET, targetCount, false);
+    const gapSize = Math.max(1, Math.min(2, this.rows - 2));
     this.sweepers.push({
       axis: 'col',
       pos: 1,
       dir: 1,
-      speed: Math.min(2.8, 1.05 + levelNum * 0.14),
+      speed: Math.min(2.6, 0.9 + levelNum * 0.12),
       thickness: 1,
-      gapStart: 1,
-      gapSize: 2,
+      gapStart: Math.min(1, Math.max(0, this.rows - gapSize)),
+      gapSize,
     });
   }
 

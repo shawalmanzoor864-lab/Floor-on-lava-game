@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  Box,
   Heart,
   Move,
   Pause,
@@ -45,9 +46,13 @@ export const WebXROverlayView: React.FC<WebXROverlayViewProps> = ({
   phaseRef.current = phase;
 
   const [floorDetected, setFloorDetected] = useState(false);
-  const [sizeIdx, setSizeIdx] = useState(1); // default 3m x 2.2m
+  const [sizeIdx, setSizeIdx] = useState(1); // default 3.2m x 3.2m
   const [countdownNum, setCountdownNum] = useState<number | 'GO'>(3);
   const [hud, setHud] = useState<GameHUDState>(() => engine.getHUDState());
+  const [whiteModelName, setWhiteModelName] = useState<string | null>(null);
+  const [greenModelName, setGreenModelName] = useState<string | null>(null);
+  const whiteInputRef = useRef<HTMLInputElement | null>(null);
+  const greenInputRef = useRef<HTMLInputElement | null>(null);
   const hudAccumRef = useRef(0);
 
   // Initialize Three.js WebXR session once on mount
@@ -174,6 +179,21 @@ export const WebXROverlayView: React.FC<WebXROverlayViewProps> = ({
     } else {
       onExit();
     }
+  };
+
+  const handleImportModel = async (
+    kind: 'white' | 'green',
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file || !controllerRef.current) return;
+    const ok = await controllerRef.current.loadCustomTileGLB(kind, file);
+    if (ok) {
+      sound.playTargetCollect(1);
+      if (kind === 'white') setWhiteModelName(file.name);
+      else setGreenModelName(file.name);
+    }
+    e.target.value = '';
   };
 
   const timerPct =
@@ -306,6 +326,40 @@ export const WebXROverlayView: React.FC<WebXROverlayViewProps> = ({
                   >
                     <Play className="w-4 h-4 fill-current shrink-0" />
                     <span>{floorDetected ? 'Lock Floor & Play' : 'Scanning...'}</span>
+                  </button>
+                </div>
+
+                {/* Optional Local Custom 3D Tile Model Import (.glb / .gltf) */}
+                <div className="flex items-center gap-2">
+                  <input
+                    ref={whiteInputRef}
+                    type="file"
+                    accept=".glb,.gltf"
+                    onChange={(e) => handleImportModel('white', e)}
+                    className="hidden"
+                  />
+                  <input
+                    ref={greenInputRef}
+                    type="file"
+                    accept=".glb,.gltf"
+                    onChange={(e) => handleImportModel('green', e)}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => whiteInputRef.current?.click()}
+                    className="flex-1 min-h-[38px] px-2.5 rounded-lg bg-white/10 border border-white/15 text-[11px] font-medium text-slate-100 flex items-center justify-center gap-1.5 whitespace-nowrap truncate"
+                  >
+                    <Box className="w-3.5 h-3.5 shrink-0" />
+                    <span>{whiteModelName ? 'White GLB Loaded' : 'White Tile GLB'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => greenInputRef.current?.click()}
+                    className="flex-1 min-h-[38px] px-2.5 rounded-lg bg-white/10 border border-white/15 text-[11px] font-medium text-emerald-200 flex items-center justify-center gap-1.5 whitespace-nowrap truncate"
+                  >
+                    <Box className="w-3.5 h-3.5 shrink-0" />
+                    <span>{greenModelName ? 'Green GLB Loaded' : 'Green Tile GLB'}</span>
                   </button>
                 </div>
               </div>

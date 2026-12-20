@@ -158,17 +158,17 @@ export function orderFloorCorners(pts: Point[]): FloorQuad {
 export function getDefaultNormalizedQuad(isLandscape: boolean): FloorQuad {
   if (isLandscape) {
     return [
-      { x: 0.24, y: 0.42 },
-      { x: 0.76, y: 0.42 },
-      { x: 0.94, y: 0.94 },
-      { x: 0.06, y: 0.94 },
+      { x: 0.28, y: 0.36 },
+      { x: 0.72, y: 0.36 },
+      { x: 0.90, y: 0.80 },
+      { x: 0.10, y: 0.80 },
     ];
   }
   return [
-    { x: 0.10, y: 0.40 },
-    { x: 0.90, y: 0.40 },
-    { x: 0.98, y: 0.93 },
-    { x: 0.02, y: 0.93 },
+    { x: 0.18, y: 0.34 },
+    { x: 0.82, y: 0.34 },
+    { x: 0.94, y: 0.77 },
+    { x: 0.06, y: 0.77 },
   ];
 }
 

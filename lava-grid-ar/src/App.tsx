@@ -47,8 +47,8 @@ import {
   scaleQuadToViewport,
 } from './lib/homography';
 
-const STORAGE_QUAD_KEY = 'lava_grid_saved_quad_v1';
-const STORAGE_GRID_IDX_KEY = 'lava_grid_preset_idx_v1';
+const STORAGE_QUAD_KEY = 'lava_grid_saved_quad_v2';
+const STORAGE_GRID_IDX_KEY = 'lava_grid_preset_idx_v2';
 
 const DEMO_PORTRAIT_IMG = '/src/assets/images/demo_room_portrait_1797742432202.jpg';
 const DEMO_LANDSCAPE_IMG = '/src/assets/images/demo_room_landscape_1797742434537.jpg';
@@ -92,7 +92,7 @@ function loadSavedGridIndex(): number {
   } catch {
     // ignore
   }
-  return 1; // default 8x6
+  return 1; // default 4x4 (real-life foot-sized tiles)
 }
 
 export default function App() {
@@ -845,22 +845,34 @@ export default function App() {
             )}
 
             <div className="mt-4 flex flex-col gap-2.5">
-              {webxrSupported && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    sound.unlock();
-                    sound.playTap();
-                    setCameraError(null);
-                    stopCamera();
-                    setWebxrActive(true);
-                  }}
-                  className="w-full min-h-[52px] px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-all whitespace-nowrap"
-                >
-                  <Camera className="w-4 h-4 shrink-0" />
-                  <span>Start Real Floor AR</span>
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => {
+                  sound.unlock();
+                  sound.playTap();
+                  if (!webxrSupported) {
+                    setCameraError(
+                      'Real 6-DOF floor locking needs Android Chrome with Google Play Services for AR over HTTPS. You can use 2D Camera Mode or Demo Room here.',
+                    );
+                    return;
+                  }
+                  setCameraError(null);
+                  stopCamera();
+                  setWebxrActive(true);
+                }}
+                className={`w-full min-h-[52px] px-5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-all whitespace-nowrap active:scale-[0.98] ${
+                  webxrSupported
+                    ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
+                    : 'bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-100'
+                }`}
+              >
+                <Camera className="w-4 h-4 shrink-0" />
+                <span>
+                  {webxrSupported
+                    ? 'Start Real Floor AR (ARCore)'
+                    : 'Real Floor AR (Needs ARCore Chrome)'}
+                </span>
+              </button>
 
               <div className="flex flex-col sm:flex-row gap-2.5">
                 <button
@@ -871,11 +883,7 @@ export default function App() {
                 >
                   <Camera className="w-4 h-4 shrink-0" />
                   <span>
-                    {isStartingCamera
-                      ? 'Opening Camera...'
-                      : webxrSupported
-                        ? '2D Camera Mode'
-                        : 'Open Camera'}
+                    {isStartingCamera ? 'Opening Camera...' : '2D Camera Mode'}
                   </span>
                 </button>
 

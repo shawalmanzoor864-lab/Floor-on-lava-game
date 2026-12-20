@@ -27,57 +27,57 @@ function drawQuadPath(
 function getTileColors(state: TileState, pulse: number, phase: AppPhase): TileVisual {
   if (phase === 'MARK_FLOOR' || phase === 'CALIBRATING' || phase === 'WELCOME') {
     return {
-      fill: 'rgba(37, 99, 235, 0.34)',
-      innerGlow: 'rgba(96, 165, 250, 0.16)',
-      stroke: 'rgba(147, 197, 253, 0.85)',
-      lineWidth: 1.4,
+      fill: 'rgba(37, 99, 235, 0.22)',
+      innerGlow: 'rgba(96, 165, 250, 0.08)',
+      stroke: 'rgba(191, 219, 254, 0.92)',
+      lineWidth: 2.0,
     };
   }
 
   switch (state) {
     case TileState.TARGET: {
-      const glow = 0.72 + pulse * 0.25;
+      const glow = 0.56 + pulse * 0.26;
       return {
         fill: `rgba(248, 250, 252, ${glow.toFixed(2)})`,
-        innerGlow: `rgba(255, 255, 255, ${(0.35 + pulse * 0.3).toFixed(2)})`,
-        stroke: 'rgba(255, 255, 255, 0.98)',
-        lineWidth: 2.2,
+        innerGlow: `rgba(255, 255, 255, ${(0.28 + pulse * 0.25).toFixed(2)})`,
+        stroke: 'rgba(255, 255, 255, 1)',
+        lineWidth: 3.0,
       };
     }
     case TileState.WARN: {
-      const flash = pulse > 0.5 ? 0.78 : 0.42;
+      const flash = pulse > 0.5 ? 0.62 : 0.28;
       return {
         fill: `rgba(245, 158, 11, ${flash.toFixed(2)})`,
-        innerGlow: 'rgba(253, 224, 71, 0.28)',
-        stroke: 'rgba(254, 240, 138, 0.95)',
-        lineWidth: 1.9,
+        innerGlow: 'rgba(253, 224, 71, 0.2)',
+        stroke: 'rgba(254, 240, 138, 0.98)',
+        lineWidth: 2.6,
       };
     }
     case TileState.LAVA: {
-      const heat = 0.74 + pulse * 0.14;
+      const heat = 0.56 + pulse * 0.16;
       return {
         fill: `rgba(220, 38, 38, ${heat.toFixed(2)})`,
-        innerGlow: `rgba(251, 146, 60, ${(0.18 + pulse * 0.15).toFixed(2)})`,
-        stroke: 'rgba(254, 202, 202, 0.92)',
-        lineWidth: 1.8,
+        innerGlow: `rgba(251, 146, 60, ${(0.16 + pulse * 0.12).toFixed(2)})`,
+        stroke: 'rgba(254, 202, 202, 0.98)',
+        lineWidth: 2.6,
       };
     }
     case TileState.SAFE_ZONE:
     case TileState.CLEARED: {
       return {
-        fill: 'rgba(22, 163, 74, 0.78)',
-        innerGlow: 'rgba(134, 239, 172, 0.3)',
-        stroke: 'rgba(187, 247, 208, 0.95)',
-        lineWidth: 1.9,
+        fill: 'rgba(22, 163, 74, 0.56)',
+        innerGlow: 'rgba(134, 239, 172, 0.24)',
+        stroke: 'rgba(187, 247, 208, 0.98)',
+        lineWidth: 2.6,
       };
     }
     case TileState.SAFE:
     default: {
       return {
-        fill: 'rgba(29, 78, 216, 0.58)',
-        innerGlow: 'rgba(96, 165, 250, 0.16)',
-        stroke: 'rgba(191, 219, 254, 0.8)',
-        lineWidth: 1.4,
+        fill: 'rgba(37, 99, 235, 0.34)',
+        innerGlow: 'rgba(96, 165, 250, 0.12)',
+        stroke: 'rgba(191, 219, 254, 0.88)',
+        lineWidth: 2.0,
       };
     }
   }
@@ -104,9 +104,9 @@ export function renderARFloor(
   ctx.save();
   drawQuadPath(ctx, quad[0], quad[1], quad[2], quad[3]);
 
-  // Subtle dark LED mat base under the projected tiles for vivid color pop on bright rooms
+  // Light subtle shade so real floor texture & shoes remain clearly visible
   ctx.fillStyle =
-    phase === 'MARK_FLOOR' ? 'rgba(9, 13, 22, 0.22)' : 'rgba(6, 10, 22, 0.42)';
+    phase === 'MARK_FLOOR' ? 'rgba(9, 13, 22, 0.08)' : 'rgba(6, 10, 22, 0.18)';
   ctx.fill();
   ctx.clip();
 

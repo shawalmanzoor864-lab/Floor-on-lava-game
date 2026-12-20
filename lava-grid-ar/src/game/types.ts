@@ -27,9 +27,9 @@ export interface GridConfig {
 }
 
 export const GRID_PRESETS: GridConfig[] = [
+  { cols: 3, rows: 3, label: '3×3' },
+  { cols: 4, rows: 4, label: '4×4' },
   { cols: 6, rows: 6, label: '6×6' },
-  { cols: 8, rows: 6, label: '8×6' },
-  { cols: 10, rows: 8, label: '10×8' },
 ];
 
 export interface FloatingText {

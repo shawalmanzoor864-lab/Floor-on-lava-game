@@ -250,13 +250,18 @@ export class ARFloorStabilizer {
       }
     };
 
-    window.addEventListener('deviceorientation', this.orientationHandler, true);
+    const eventName =
+      typeof window !== 'undefined' && 'ondeviceorientationabsolute' in window
+        ? 'deviceorientationabsolute'
+        : 'deviceorientation';
+    window.addEventListener(eventName as 'deviceorientation', this.orientationHandler, true);
     window.addEventListener('devicemotion', this.motionHandler, true);
   }
 
   public stopListeners(): void {
     if (!this.listening || typeof window === 'undefined') return;
     if (this.orientationHandler) {
+      window.removeEventListener('deviceorientationabsolute' as 'deviceorientation', this.orientationHandler, true);
       window.removeEventListener('deviceorientation', this.orientationHandler, true);
       this.orientationHandler = null;
     }
@@ -381,8 +386,9 @@ export class ARFloorStabilizer {
       return rawQuad;
     }
 
-    const isJumping = this.shakeEnergy > 3.2;
-    const alpha = isJumping ? 0.16 : 0.34;
+    // Crisp direct tracking (minimal lag so the floor doesn't trail behind phone movement)
+    const isJumping = this.shakeEnergy > 4.2;
+    const alpha = isJumping ? 0.52 : 0.88;
 
     const next: FloorQuad = [
       lerpPt(this.smoothedQuad[0], rawQuad[0], alpha),

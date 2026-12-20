@@ -21,6 +21,7 @@ import {
 import { sound } from './audio/sound';
 import { CornerOverlay } from './components/CornerOverlay';
 import { PWAInstallButton } from './components/PWAInstallButton';
+import { WebXROverlayView } from './components/WebXROverlayView';
 import { LavaGameEngine } from './game/engine';
 import { renderARFloor } from './game/renderer';
 import {
@@ -33,6 +34,7 @@ import {
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { ARFloorStabilizer } from './lib/arStabilizer';
 import { FloorMotionTracker, SensitivityLevel } from './lib/floorTracker';
+import { checkWebXRSupport } from './lib/webxrEngine';
 import {
   computeSquareToQuad,
   FloorQuad,
@@ -129,6 +131,8 @@ export default function App() {
   const [hoverCell, setHoverCell] = useState<{ col: number; row: number } | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [gyroActive, setGyroActive] = useState(false);
+  const [webxrSupported, setWebxrSupported] = useState(false);
+  const [webxrActive, setWebxrActive] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -182,6 +186,9 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    checkWebXRSupport().then((supported) => {
+      setWebxrSupported(supported);
+    });
     stabilizerRef.current = new ARFloorStabilizer({
       onJump: () => {
         if (phaseRef.current === 'PLAYING' && controlModeRef.current === 'handheld') {
@@ -671,6 +678,27 @@ export default function App() {
   const demoImageSrc = isLandscape ? DEMO_LANDSCAPE_IMG : DEMO_PORTRAIT_IMG;
   const timerPct = hud.waveDuration > 0 ? Math.max(0, Math.min(100, (hud.waveTimer / hud.waveDuration) * 100)) : 0;
 
+  // Mount dedicated 6-DOF WebXR ARCore session when active
+  if (webxrActive) {
+    return (
+      <WebXROverlayView
+        engine={engineRef.current}
+        gridIdx={gridIdx}
+        onChangeGridIdx={setGridIdx}
+        muted={muted}
+        onToggleMute={toggleMute}
+        onExit={(errorMsg) => {
+          setWebxrActive(false);
+          setHud(engineRef.current.getHUDState());
+          if (errorMsg) {
+            setCameraError(errorMsg);
+          }
+          setPhase('WELCOME');
+        }}
+      />
+    );
+  }
+
   return (
     <div
       className={`relative w-full h-[100dvh] overflow-hidden bg-[#090d16] text-white select-none ${
@@ -816,25 +844,50 @@ export default function App() {
               </div>
             )}
 
-            <div className="mt-4 flex flex-col sm:flex-row gap-2.5">
-              <button
-                type="button"
-                onClick={handleOpenCamera}
-                disabled={isStartingCamera}
-                className="flex-1 min-h-[50px] px-5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] disabled:opacity-60 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-blue-950/40 transition-all whitespace-nowrap"
-              >
-                <Camera className="w-4 h-4 shrink-0" />
-                <span>{isStartingCamera ? 'Opening Camera...' : 'Open Camera'}</span>
-              </button>
+            <div className="mt-4 flex flex-col gap-2.5">
+              {webxrSupported && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.unlock();
+                    sound.playTap();
+                    setCameraError(null);
+                    stopCamera();
+                    setWebxrActive(true);
+                  }}
+                  className="w-full min-h-[52px] px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-all whitespace-nowrap"
+                >
+                  <Camera className="w-4 h-4 shrink-0" />
+                  <span>Start Real Floor AR</span>
+                </button>
+              )}
 
-              <button
-                type="button"
-                onClick={handleOpenDemo}
-                className="flex-1 min-h-[50px] px-5 rounded-xl bg-white/14 hover:bg-white/22 active:scale-[0.98] border border-white/25 text-white font-semibold text-sm flex items-center justify-center gap-2 backdrop-blur-md transition-all whitespace-nowrap"
-              >
-                <Play className="w-4 h-4 shrink-0" />
-                <span>Try Demo Room</span>
-              </button>
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleOpenCamera}
+                  disabled={isStartingCamera}
+                  className="flex-1 min-h-[48px] px-5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] disabled:opacity-60 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-blue-950/40 transition-all whitespace-nowrap"
+                >
+                  <Camera className="w-4 h-4 shrink-0" />
+                  <span>
+                    {isStartingCamera
+                      ? 'Opening Camera...'
+                      : webxrSupported
+                        ? '2D Camera Mode'
+                        : 'Open Camera'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleOpenDemo}
+                  className="flex-1 min-h-[48px] px-5 rounded-xl bg-white/14 hover:bg-white/22 active:scale-[0.98] border border-white/25 text-white font-semibold text-sm flex items-center justify-center gap-2 backdrop-blur-md transition-all whitespace-nowrap"
+                >
+                  <Play className="w-4 h-4 shrink-0" />
+                  <span>Try Demo Room</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -1129,22 +1182,18 @@ export default function App() {
             </div>
           )}
 
-          {/* Subtle Bottom Legend + One-Thumb Recenter for Handheld AR */}
+          {/* Subtle Single-Line Bottom Legend + One-Thumb Recenter for Handheld AR */}
           <div className="fixed bottom-0 left-0 right-0 z-20 pb-safe px-4 pointer-events-none flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-[11px] font-medium text-slate-200 bg-[#090d16]/75 px-3 py-1.5 rounded-lg">
-              <span>{hud.isAirborne ? 'Airborne safe' : 'White = Step'}</span>
-              <span aria-hidden="true">·</span>
-              <span>Red = Lava</span>
-              <span aria-hidden="true">·</span>
-              <span>
-                {source === 'camera' && controlMode === 'handheld'
+            <div className="text-[11px] font-medium text-slate-200 bg-[#090d16]/80 px-3 py-2 rounded-lg whitespace-nowrap truncate">
+              {hud.isAirborne
+                ? 'Jump safe · Dodge lava'
+                : source === 'camera' && controlMode === 'handheld'
                   ? gyroActive
-                    ? 'AR lock on'
-                    : 'Handheld'
+                    ? 'White: step · Red: lava'
+                    : 'Handheld · White/Red'
                   : source === 'camera' && controlMode === 'motion'
-                    ? 'Tripod active'
-                    : 'Tap tiles'}
-              </span>
+                    ? 'Tripod · White/Red'
+                    : 'Tap white · Dodge red'}
             </div>
 
             {source === 'camera' && controlMode === 'handheld' && (
@@ -1152,7 +1201,7 @@ export default function App() {
                 type="button"
                 onClick={handleRecenterFloor}
                 aria-label="Recenter floor block"
-                className="pointer-events-auto min-h-[40px] px-3 rounded-xl bg-[#090d16]/80 hover:bg-slate-800 border border-white/20 text-xs font-semibold text-white flex items-center gap-1.5 active:scale-[0.97]"
+                className="pointer-events-auto min-h-[40px] px-3 rounded-xl bg-[#090d16]/85 hover:bg-slate-800 border border-white/20 text-xs font-semibold text-white flex items-center gap-1.5 whitespace-nowrap shrink-0 active:scale-[0.97]"
               >
                 <LocateFixed className="w-4 h-4 text-sky-300 shrink-0" />
                 <span>Recenter</span>
